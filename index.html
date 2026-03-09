@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sankofa IA - Inteligência Africana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --terra: #8B4513;
+            --ouro: #DAA520;
+            --verde-savana: #228B22;
+            --noite: #1a1a2e;
+            --areia: #F4A460;
+            --texto-claro: #f5f5f5;
+            --erro: #ff4444;
+            --sucesso: #00C851;
+            --alerta: #ff9800;
+            --kimi: #8B5CF6;
+            --profundo: #0f0f23;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background: linear-gradient(135deg, var(--profundo) 0%, var(--noite) 50%, #1a1a3e 100%);
+            color: var(--texto-claro);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23DAA520' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(218, 165, 32, 0.3));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        h1 {
+            font-family: 'Noto Serif', serif;
+            font-size: 3rem;
+            background: linear-gradient(45deg, var(--ouro), var(--areia));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--areia);
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .api-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .api-status:hover {
+            border-color: var(--ouro);
+            transform: translateY(-2px);
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online { background: var(--sucesso); box-shadow: 0 0 10px var(--sucesso); }
+        .status-offline { background: var(--erro); animation: none; }
+        .status-checking { background: var(--ouro); animation: pulse 0.8s infinite; }
+        .status-warning { background: var(--alerta); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .mode-badge {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .connection-banner {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .connection-banner.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-retry {
+            background: linear-gradient(135deg, var(--ouro), var(--terra));
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-retry:hover {
+            transform: scale(1.05);
+        }
+
+        .chat-container {
+            background: rgba(255,255,255,0.02);
+            border-radius: 30px;
+            padding: 30px;
+            margin: 30px 0;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 600px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+            max-width: 90%;
+        }
+
+        .message-user {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .message-content {
+            display: inline-block;
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .message-user .message-content {
+            background: linear-gradient(135deg, var(--terra), var(--ouro));
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-bot .message-content {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(218,165,32,0.2);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-source {
+            font-size: 0.7rem;
+            opacity: 0.6;
+            margin-top: 5px;
+            display: block;
+            font-style: italic;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 5px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--ouro);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .input-field {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            padding: 15px 20px;
+            border-radius: 25px;
+            color: var(--texto-claro);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--ouro);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--ouro), var(--terra));
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .debug-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            max-width: 300px;
+            border: 1px solid var(--ouro);
+            display: none;
+            z-index: 9999;
+        }
+
+        .debug-panel.show {
+            display: block;
+        }
+
+        .debug-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(218,165,32,0.2);
+            border: 1px solid var(--ouro);
+            color: var(--ouro);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            z-index: 9998;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .suggestion-chip {
+            background: rgba(34,139,34,0.15);
+            border: 1px solid rgba(34,139,34,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(34,139,34,0.3);
+            transform: translateX(5px);
+        }
+
+        .welcome-animation {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .africa-map {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--ouro), var(--terra));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .error-details {
+            background: rgba(255, 68, 68, 0.1);
+            border-left: 3px solid var(--erro);
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.8rem;
+            color: #ff8888;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .message { max-width: 95%; }
+            .api-status { top: 10px; right: 10px; font-size: 0.75rem; }
+            .mode-badge { top: 10px; left: 10px; font-size: 0.75rem; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--ouro);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="mode-badge" id="modeBadge">⏳ Iniciando...</div>
+    
+    <div class="api-status" id="apiStatus" onclick="showDebugInfo()">
+        <div class="status-indicator status-checking" id="statusIndicator"></div>
+        <span id="statusText">Verificando...</span>
+    </div>
+
+    <div class="connection-banner" id="connectionBanner">
+        <strong>⚠️ Sem conexão com a API</strong><br>
+        <span id="errorMessage">Não foi possível conectar ao OpenRouter</span>
+        <div class="error-details" id="errorDetails" style="display: none;"></div>
+        <br>
+        <button class="btn-retry" onclick="forceReconnect()">🔄 Tentar Reconectar</button>
+        <button class="btn-retry" onclick="toggleDebug()" style="margin-left: 10px; background: rgba(255,255,255,0.1);">🔍 Debug</button>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">🦅</div>
+            <h1>Sankofa IA</h1>
+            <p class="subtitle">Sabedoria Ancestral, Inteligência Moderna</p>
+        </header>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-animation" id="welcomeMsg">
+                    <div class="africa-map">🌍</div>
+                    <h2 style="color: var(--ouro); margin-bottom: 15px;">Inicializando...</h2>
+                    <p>Conectando à inteligência artificial...</p>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" class="input-field" id="userInput" 
+                       placeholder="Digite sua pergunta..." 
+                       autocomplete="off" disabled>
+                <button class="send-btn" id="sendBtn" disabled>➤</button>
+            </div>
+
+            <div class="suggestions" id="suggestions">
+                <div class="suggestion-chip">Quem foi Nelson Mandela?</div>
+                <div class="suggestion-chip">Explique Ubuntu</div>
+                <div class="suggestion-chip">História do Afrobeat</div>
+                <div class="suggestion-chip">Como fazer Jollof Rice?</div>
+                <div class="suggestion-chip">Rainha Nzinga</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="debug-toggle" onclick="toggleDebug()">🔍 Debug</button>
+    
+    <div class="debug-panel" id="debugPanel">
+        <strong style="color: var(--ouro);">Informações de Debug:</strong><br><br>
+        <div id="debugContent">Carregando...</div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURAÇÃO
+        // ==========================================
+        
+        const CONFIG = {
+            API_KEY: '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',
+            MODEL: 'openai/gpt-3.5-turbo',
+            URL: 'https://openrouter.ai/api/v1/chat/completions',
+            TIMEOUT: 30000 // 30 segundos
+        };
+
+        const state = {
+            isProcessing: false,
+            isConnected: false,
+            conversationHistory: [],
+            lastError: null,
+            connectionAttempts: 0
+        };
+
+        const elements = {
+            chatMessages: document.getElementById('chatMessages'),
+            userInput: document.getElementById('userInput'),
+            sendBtn: document.getElementById('sendBtn'),
+            statusIndicator: document.getElementById('statusIndicator'),
+            statusText: document.getElementById('statusText'),
+            modeBadge: document.getElementById('modeBadge'),
+            welcomeMsg: document.getElementById('welcomeMsg'),
+            connectionBanner: document.getElementById('connectionBanner'),
+            errorMessage: document.getElementById('errorMessage'),
+            errorDetails: document.getElementById('errorDetails'),
+            debugPanel: document.getElementById('debugPanel'),
+            debugContent: document.getElementById('debugContent')
+        };
+
+        // ==========================================
+        // SISTEMA DE LOGS E DEBUG
+        // ==========================================
+
+        const logs = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            logs.push(entry);
+            console.log(entry);
+            updateDebugPanel();
+        }
+
+        function updateDebugPanel() {
+            elements.debugContent.innerHTML = logs.slice(-20).join('<br>');
+        }
+
+        function toggleDebug() {
+            elements.debugPanel.classList.toggle('show');
+        }
+
+        function showDebugInfo() {
+            const info = {
+                'API Key': CONFIG.API_KEY.substring(0, 20) + '...',
+                'Modelo': CONFIG.MODEL,
+                'URL': CONFIG.URL,
+                'Status': state.isConnected ? 'Conectado' : 'Desconectado',
+                'Tentativas': state.connectionAttempts,
+                'Último Erro': state.lastError || 'Nenhum'
+            };
+            
+            alert(JSON.stringify(info, null, 2));
+        }
+
+        // ==========================================
+        // CONEXÃO COM API - COM RETRY E TIMEOUT
+        // ==========================================
+
+        async function testConnection(showErrors = false) {
+            log('Testando conexão com OpenRouter...');
+            state.connectionAttempts++;
+            
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), CONFIG.TIMEOUT);
+
+            try {
+                const response = await fetch(CONFIG.URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${CONFIG.API_KEY}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'Sankofa IA'
+                    },
+                    body: JSON.stringify({
+                        model: CONFIG.MODEL,
+                        messages: [{ role: 'user', content: 'Olá' }],
+                        max_tokens: 5
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    log('Conexão estabelecida com sucesso!', 'success');
+                    return { success: true };
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    const message = error.error?.message || `HTTP ${response.status}`;
+                    log(`Falha na conexão: ${message}`, 'error');
+                    return { success: false, error: message, status: response.status };
+                }
+            } catch (error) {
+                clearTimeout(timeoutId);
+                let errorMsg = error.message;
+                
+                if (error.name === 'AbortError') {
+                    errorMsg = 'Timeout - A requisição demorou muito';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMsg = 'Erro de rede - Verifique sua conexão ou CORS';
+                }
+                
+                log(`Erro crítico: ${errorMsg}`, 'error');
+                return { success: false, error: errorMsg };
+            }
+        }
+
+        async function initializeApp() {
+            log('Iniciando Sankofa IA...');
+            
+            updateStatus('checking', 'Testando conexão...');
+            
+            const result = await testConnection(true);
+            
+            if (result.success) {
+                state.isConnected = true;
+                updateStatus('online', 'Online');
+                setMode('🌐 OpenRouter AI');
+                enableChat();
+                showWelcome();
+                hideConnectionBanner();
+            } else {
+                state.isConnected = false;
+                state.lastError = result.error;
+                updateStatus('offline', 'Offline');
+                setMode('📴 Modo Local');
+                enableChat(); // Habilita mesmo offline para fallback
+                showConnectionError(result);
+                showWelcomeOffline();
+            }
+        }
+
+        // ==========================================
+        // INTERFACE UPDATES
+        // ==========================================
+
+        function updateStatus(type, text) {
+            elements.statusIndicator.className = 'status-indicator';
+            elements.statusIndicator.classList.add(`status-${type}`);
+            elements.statusText.textContent = text;
+        }
+
+        function setMode(text) {
+            elements.modeBadge.textContent = text;
+            if (text.includes('OpenRouter')) {
+                elements.modeBadge.style.background = 'rgba(0, 200, 81, 0.2)';
+                elements.modeBadge.style.border = '1px solid var(--sucesso)';
+            } else {
+                elements.modeBadge.style.background = 'rgba(255, 193, 7, 0.2)';
+                elements.modeBadge.style.border = '1px solid var(--alerta)';
+            }
+        }
+
+        function enableChat() {
+            elements.userInput.disabled = false;
+            elements.sendBtn.disabled = false;
+            elements.userInput.placeholder = state.isConnected ? 
+                "Digite sua pergunta sobre a África..." : 
+                "Modo offline - Pergunte sobre Mandela, Ubuntu, etc.";
+            elements.userInput.focus();
+        }
+
+        function showWelcome() {
+            elements.welcomeMsg.innerHTML = `
+                <div class="africa-map">🌍</div>
+                <h2 style="color: var(--ouro); margin-bottom: 15px;">Sawubona! Karibu!</h2>
+                <p style="font-size: 1.1rem; margin-bottom: 10px;">✅ Conectada ao OpenRouter!</p>
+                <p style="opacity: 0.9;">Sou Sankofa, guardiã da sabedoria africana.<br>
+                Agora com <strong>inteligência GPT-3.5 Turbo</strong> para responder qualquer pergunta.</p>
+                <p style="margin-top: 15px; color: var(--ouro); font-style: italic;">
+                    "O conhecimento é como um jardim: se não é cultivado, não pode ser colhido."
+                </p>
+            `;
+        }
+
+        function showWelcomeOffline() {
+            elements.welcomeMsg.innerHTML = `
+                <div class="africa-map">🌍</div>
+                <h2 style="color: var(--ouro); margin-bottom: 15px;">Sawubona!</h2>
+                <p style="font-size: 1.1rem; margin-bottom: 10px;">⚠️ Modo Offline Ativo</p>
+                <p style="opacity: 0.9;">Operando com base de conhecimento local.<br>
+                Posso responder sobre: <strong>Mandela, Ubuntu, Afrobeat, Jollof Rice, Nzinga</strong></p>
+                <p style="margin-top: 10px; font-size: 0.9rem; color: var(--alerta);">
+                    Clique em "🔄 Tentar Reconectar" ou verifique sua conexão.
+                </p>
+            `;
+        }
+
+        function showConnectionError(result) {
+            elements.connectionBanner.classList.add('show');
+            elements.errorMessage.textContent = result.error || 'Erro desconhecido';
+            
+            if (result.status) {
+                elements.errorDetails.style.display = 'block';
+                elements.errorDetails.textContent = `Status HTTP: ${result.status}`;
+            }
+        }
+
+        function hideConnectionBanner() {
+            elements.connectionBanner.classList.remove('show');
+        }
+
+        async function forceReconnect() {
+            log('Forçando reconexão manual...');
+            elements.connectionBanner.classList.remove('show');
+            updateStatus('checking', 'Reconectando...');
+            
+            // Aguarda 1 segundo para UX
+            await new Promise(r => setTimeout(r, 1000));
+            
+            await initializeApp();
+        }
+
+        // ==========================================
+        // COMUNICAÇÃO COM API
+        // ==========================================
+
+        async function sendToAPI(message) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), CONFIG.TIMEOUT);
+
+            try {
+                const response = await fetch(CONFIG.URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${CONFIG.API_KEY}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'Sankofa IA'
+                    },
+                    body: JSON.stringify({
+                        model: CONFIG.MODEL,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: `Você é Sankofa, uma especialista sábia em cultura africana. Responda em português brasileiro de forma natural, detalhada e acolhedora. Use formatação com emojis e parágrafos claros.`
+                            },
+                            ...state.conversationHistory.slice(-5),
+                            { role: 'user', content: message }
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 1500
+                    }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error?.message || `HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                return {
+                    text: data.choices[0].message.content,
+                    source: 'OpenRouter AI'
+                };
+
+            } catch (error) {
+                clearTimeout(timeoutId);
+                throw error;
+            }
+        }
+
+        // ==========================================
+        // FALLBACK LOCAL
+        // ==========================================
+
+        const localKnowledge = {
+            'mandela': `Nelson Mandela (1918-2013) foi o líder anti-apartheid e primeiro presidente negro da África do Sul.
+
+**Principais conquistas:**
+• 27 anos preso (1962-1990) - símbolo de resistência
+• Nobel da Paz 1993
+• Presidente 1994-1999
+• Promoveu reconciliação racial
+
+**Legado:** O Dia Internacional de Mandela (18 de julho) celebra 67 minutos de serviço comunitário, representando seus 67 anos de ativismo.`,
+
+            'ubuntu': `Ubuntu é uma filosofia Nguni (Zulu/Xhosa) que significa "Eu sou porque nós somos".
+
+**Princípios:**
+• Interconexão humana
+• Dignidade coletiva
+• Reciprocidade
+• Reconciliação sobre vingança
+
+Foi fundamental na transição sul-africana pós-apartheid através da Comissão da Verdade e Reconciliação.`,
+
+            'afrobeat': `Afrobeat foi criado por Fela Kuti na Nigéria dos anos 1970.
+
+**Características:**
+• Mistura de highlife, jazz, funk e ritmos yorubás
+• Canções longas (10-30 min)
+• Letras politicamente engajadas
+• Seções de metais poderosas
+
+Fela foi preso 200+ vezes e usou a música como ferramenta de resistência contra governos militares.`,
+
+            'jollof': `Jollof Rice é o prato mais emblemático da África Ocidental.
+
+**Origem:** Império Jolof (Sénegal)
+
+**A "Guerra do Jollof":** Gana vs Nigéria sobre quem faz o melhor:
+• Gana: Arroz jasmim mais perfumado
+• Nigéria: Mais tomate e pimenta
+
+**Segredo:** A camada queimada do fundo ("bottom pot") é a melhor parte!`,
+
+            'nzinha': `Rainha Nzinga Mbandi (c. 1583-1663) liderou a resistência contra Portugal em Angola.
+
+**Estratégias:**
+• Alianças com holandeses contra portugueses
+• Transformou Matamba em refúgio para escravos fugidos
+• Diplomacia habilidosa mantendo independência por 40 anos
+
+É símbolo de resistência feminina e angolana.`,
+
+            'default': `Estou no modo offline. Posso responder sobre:
+
+• **Nelson Mandela** - Líder anti-apartheid
+• **Ubuntu** - Filosofia africana de interconexão  
+• **Afrobeat** - Gênero musical de Fela Kuti
+• **Jollof Rice** - Prato emblemático da África Ocidental
+• **Rainha Nzinga** - Guerreira contra colonização
+
+Ou clique em "🔄 Tentar Reconectar" para ativar a IA completa.`
+        };
+
+        function getLocalResponse(message) {
+            const msg = message.toLowerCase();
+            
+            for (const [key, value] of Object.entries(localKnowledge)) {
+                if (msg.includes(key)) return value;
+            }
+            
+            return localKnowledge['default'];
+        }
+
+        // ==========================================
+        // CHAT HANDLER
+        // ==========================================
+
+        async function sendMessage() {
+            const text = elements.userInput.value.trim();
+            if (!text || state.isProcessing) return;
+
+            elements.userInput.value = '';
+            addMessage(text, 'user');
+            state.conversationHistory.push({ role: 'user', content: text });
+            
+            state.isProcessing = true;
+            elements.sendBtn.disabled = true;
+            showTyping();
+
+            try {
+                let result;
+                
+                if (state.isConnected) {
+                    result = await sendToAPI(text);
+                } else {
+                    // Fallback local
+                    await new Promise(r => setTimeout(r, 500)); // Simula processamento
+                    result = {
+                        text: getLocalResponse(text),
+                        source: 'Conhecimento Local'
+                    };
+                }
+                
+                hideTyping();
+                addMessage(result.text, 'bot', result.source);
+                state.conversationHistory.push({ role: 'assistant', content: result.text });
+                
+            } catch (error) {
+                hideTyping();
+                log(`Erro no chat: ${error.message}`, 'error');
+                
+                // Se falhar no modo online, tenta fallback
+                if (state.isConnected) {
+                    addMessage(`⚠️ Erro temporário na API. Alternando para modo local...\n\n${getLocalResponse(text)}`, 'bot', 'Fallback Local');
+                    state.isConnected = false;
+                    updateStatus('offline', 'Offline');
+                    setMode('📴 Modo Local');
+                } else {
+                    addMessage(`❌ Erro: ${error.message}`, 'bot', 'Erro');
+                }
+            }
+
+            state.isProcessing = false;
+            elements.sendBtn.disabled = false;
+            elements.userInput.focus();
+        }
+
+        function addMessage(text, sender, source = null) {
+            const div = document.createElement('div');
+            div.className = `message message-${sender}`;
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            
+            // Formatação simples
+            let formatted = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong style="color: var(--ouro)">$1</strong>')
+                .replace(/\n/g, '<br>');
+            
+            content.innerHTML = formatted;
+            
+            if (source) {
+                const badge = document.createElement('span');
+                badge.className = 'message-source';
+                badge.textContent = `📡 ${source}`;
+                content.appendChild(badge);
+            }
+            
+            div.appendChild(content);
+            elements.chatMessages.appendChild(div);
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'message message-bot';
+            div.id = 'typing-indicator';
+            div.innerHTML = `
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            elements.chatMessages.appendChild(div);
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+
+        elements.sendBtn.addEventListener('click', sendMessage);
+        elements.userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        document.querySelectorAll('.suggestion-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                elements.userInput.value = chip.textContent;
+                sendMessage();
+            });
+        });
+
+        // Inicializa
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
